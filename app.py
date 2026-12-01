@@ -3,7 +3,15 @@ import gradio as gr
 from google import genai
 from google.genai import types
 
-client = genai.Client()
+PROJECT_ID = os.environ.get("GOOGLE_CLOUD_PROJECT") or os.environ.get("DEVSHELL_PROJECT_ID")
+LOCATION = os.environ.get("GOOGLE_CLOUD_LOCATION", "us-central1")
+MODELO = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash-lite")
+
+client = genai.Client(
+    vertexai=True,
+    project=PROJECT_ID,
+    location=LOCATION,
+)
 
 # --- AQUÍ EDITAN AL ASISTENTE ---
 PERSONALIDAD = """
@@ -26,7 +34,7 @@ def analizar_imagen(imagen):
         return "Por favor, sube una imagen primero."
     
     response = client.models.generate_content(
-        model="gemini-flash-lite-latest",
+        model=MODELO,
         contents=[imagen, "Analiza esta imagen desde una perspectiva de salud y bienestar."],
         config=types.GenerateContentConfig(
             system_instruction=PERSONALIDAD,
@@ -44,4 +52,4 @@ demo = gr.Interface(
 )
 
 if __name__ == "__main__":
-    demo.launch(server_name="0.0.0.0", server_port=8080)
+    demo.launch(server_name="0.0.0.0", server_port=int(os.environ.get("PORT", 8080)))

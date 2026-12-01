@@ -45,11 +45,11 @@ gcloud projects list
 gcloud config set project TU_ID_DE_PROYECTO
 ```
 
-3. Guarda tu proyecto y región en variables de entorno y habilita la API de **Vertex AI**:
+3. Guarda tu proyecto y ubicación de Vertex AI en variables de entorno y habilita la API de **Vertex AI**:
 
 ```bash
 export GOOGLE_CLOUD_PROJECT=$(gcloud config get-value project)
-export GOOGLE_CLOUD_LOCATION="us-central1"
+export GOOGLE_CLOUD_LOCATION="global"
 gcloud services enable aiplatform.googleapis.com
 ```
 
@@ -118,10 +118,10 @@ gcloud projects add-iam-policy-binding $GOOGLE_CLOUD_PROJECT \
 ```bash
 gcloud run deploy mi-app-multimodal \
   --source . \
-  --region $GOOGLE_CLOUD_LOCATION \
+  --region us-central1 \
   --port 8080 \
   --allow-unauthenticated \
-  --set-env-vars GOOGLE_CLOUD_PROJECT=$GOOGLE_CLOUD_PROJECT,GOOGLE_CLOUD_LOCATION=$GOOGLE_CLOUD_LOCATION
+  --set-env-vars GOOGLE_CLOUD_PROJECT=$GOOGLE_CLOUD_PROJECT,GOOGLE_CLOUD_LOCATION=global
 ```
 
 4. Si te pregunta si deseas habilitar servicios (como Cloud Run o Cloud Build), presiona **Enter** o escribe `y` para aceptar.

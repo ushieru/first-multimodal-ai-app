@@ -1,22 +1,34 @@
+import os
 from google import genai
 from google.genai.errors import APIError
 
-client = genai.Client()
+PROJECT_ID = os.environ.get("GOOGLE_CLOUD_PROJECT") or os.environ.get("DEVSHELL_PROJECT_ID")
+LOCATION = os.environ.get("GOOGLE_CLOUD_LOCATION", "us-central1")
 
-print("Buscando modelos disponibles en tu cuenta...\n")
+MODELOS_A_PROBAR = [
+    "gemini-2.5-flash-lite",
+    "gemini-2.5-flash",
+    "gemini-2.5-pro",
+    "gemini-2.0-flash-lite",
+    "gemini-2.0-flash",
+]
 
-for m in client.models.list():
-    nombre = m.name.replace("models/", "")
-    acciones = getattr(m, "supported_actions", []) or []
-    
-    if "gemini" in nombre and "generateContent" in acciones:
-        try:
-            res = client.models.generate_content(
-                model=nombre,
-                contents="Di 'OK' en una palabra."
-            )
-            print(f"✅ DISPONIBLE: {nombre} -> Respuesta: {res.text.strip()}")
-        except APIError as e:
-            print(f"❌ FALLÓ:      {nombre} -> Código {e.code}: {e.message[:80]}...")
-        except Exception as e:
-            print(f"⚠️ ERROR:      {nombre} -> {type(e).__name__}: {e}")
+client = genai.Client(
+    vertexai=True,
+    project=PROJECT_ID,
+    location=LOCATION,
+)
+
+print(f"Probando modelos de Vertex AI en proyecto '{PROJECT_ID}' (región: {LOCATION})...\n")
+
+for nombre in MODELOS_A_PROBAR:
+    try:
+        res = client.models.generate_content(
+            model=nombre,
+            contents="Di 'OK' en una palabra.",
+        )
+        print(f"✅ DISPONIBLE: {nombre} -> Respuesta: {res.text.strip()}")
+    except APIError as e:
+        print(f"❌ FALLÓ:      {nombre} -> Código {e.code}: {str(e.message)[:80]}...")
+    except Exception as e:
+        print(f"⚠️ ERROR:      {nombre} -> {type(e).__name__}: {e}")
